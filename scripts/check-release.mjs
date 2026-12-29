@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process'
 const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
 assert.equal(process.env.GITHUB_REF_TYPE, 'tag', 'Publish only a version tag')
 assert.equal(process.env.GITHUB_REF_NAME, `v${pkg.version}`, 'Tag must match package version')
-assert.equal(process.env.GITHUB_REPOSITORY, 'yuma-shin/notyra-plugin-api', 'Publish from the canonical repository')
+assert.equal(process.env.GITHUB_REPOSITORY, 'notyralabs/notyra-plugin-api', 'Publish from the canonical repository')
 assert.equal(process.env.GITHUB_EVENT_NAME, 'release', 'Publish only a GitHub Release')
 const event = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8'))
 assert.equal(event.action, 'published', 'Publish only a published release')

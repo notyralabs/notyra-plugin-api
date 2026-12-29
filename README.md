@@ -1,6 +1,6 @@
 # @notyra/plugin-api
 
-Official Plugin API types and manifest validator for Notyra. Source repository: [yuma-shin/notyra-plugin-api](https://github.com/yuma-shin/notyra-plugin-api). The public npm package belongs to the **@notyra** organization.
+Official Plugin API types and manifest validator for Notyra. Source repository: [notyralabs/notyra-plugin-api](https://github.com/notyralabs/notyra-plugin-api). The public npm package belongs to the **@notyra** organization.
 
 Notyra のプラグイン API 型定義とマニフェスト検証器です。プラグインやテンプレートへのコピー同梱をやめ、このリポジトリでビルド・検証・npm 配布を管理します。
 
@@ -54,7 +54,7 @@ Publishing happens from GitHub Releases using OIDC. According to npm's [trust pr
 
 Configure an npm [Trusted Publisher](https://docs.npmjs.com/trusted-publishers/):
 
-- GitHub owner: `yuma-shin`
+- GitHub owner: `notyralabs`
 - Repository: `notyra-plugin-api`
 - Workflow filename: `publish.yml`
 - Environment: leave blank

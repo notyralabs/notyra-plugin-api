@@ -18,7 +18,7 @@ function fixture(run) {
     const event = {action:'published',release:{draft:false,prerelease:false,tag_name:`v${version}`}}
     const check = (changes={}) => {
       writeFileSync(resolve(dir,'event.json'),JSON.stringify(event))
-      return spawnSync(process.execPath,[fileURLToPath(new URL('../scripts/check-release.mjs',import.meta.url))],{cwd:dir,encoding:'utf8',env:{...process.env,GITHUB_REF_TYPE:'tag',GITHUB_REF_NAME:`v${version}`,GITHUB_REPOSITORY:'yuma-shin/notyra-plugin-api',GITHUB_EVENT_NAME:'release',GITHUB_EVENT_PATH:resolve(dir,'event.json'),...changes}})
+      return spawnSync(process.execPath,[fileURLToPath(new URL('../scripts/check-release.mjs',import.meta.url))],{cwd:dir,encoding:'utf8',env:{...process.env,GITHUB_REF_TYPE:'tag',GITHUB_REF_NAME:`v${version}`,GITHUB_REPOSITORY:'notyralabs/notyra-plugin-api',GITHUB_EVENT_NAME:'release',GITHUB_EVENT_PATH:resolve(dir,'event.json'),...changes}})
     }
     run({git,dir,event,check})
   } finally {
