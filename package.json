@@ -7,11 +7,11 @@
   "author": "Yuma Shintani",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/yuma-shin/notyra-plugin-api.git"
+    "url": "git+https://github.com/notyralabs/notyra-plugin-api.git"
   },
-  "homepage": "https://github.com/yuma-shin/notyra-plugin-api#readme",
+  "homepage": "https://github.com/notyralabs/notyra-plugin-api#readme",
   "bugs": {
-    "url": "https://github.com/yuma-shin/notyra-plugin-api/issues"
+    "url": "https://github.com/notyralabs/notyra-plugin-api/issues"
   },
   "packageManager": "pnpm@12.16.0",
   "engines": {

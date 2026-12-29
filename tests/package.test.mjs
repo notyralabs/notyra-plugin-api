@@ -19,7 +19,7 @@ test('public exports and source version point at the independent package', () =>
   assert.equal(pkg.name, '@notyra/plugin-api')
   assert.equal(pkg.version, source.apiVersion)
   assert.equal(pkg.publishConfig.access, 'public')
-  assert.equal(pkg.repository.url, 'git+https://github.com/yuma-shin/notyra-plugin-api.git')
+  assert.equal(pkg.repository.url, 'git+https://github.com/notyralabs/notyra-plugin-api.git')
   for (const entry of Object.values(pkg.exports)) {
     assert.ok(readFileSync(new URL(`../${entry.types}`, import.meta.url)).length)
     assert.ok(readFileSync(new URL(`../${entry.import}`, import.meta.url)).length)
