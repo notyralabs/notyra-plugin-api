@@ -4,12 +4,13 @@ import { fileURLToPath } from 'node:url'
 import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
 import assert from 'node:assert/strict'
+import { assertCompatibleVersion, assertDependenciesInSync } from './versions.mjs'
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const pkg = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8'))
 const source = JSON.parse(readFileSync(resolve(root, 'api-source.json'), 'utf8'))
-assert.equal(pkg.version, source.apiVersion, 'Package version must match exported Plugin API version')
-assert.deepEqual(pkg.dependencies, source.dependencies, 'Sync dependencies from api-source.json')
-assert.deepEqual(pkg.peerDependencies, source.peerDependencies, 'Sync peers from api-source.json')
+assertCompatibleVersion(pkg.version, source.apiVersion)
+assertDependenciesInSync(pkg.dependencies, source.dependencies, 'dependencies')
+assertDependenciesInSync(pkg.peerDependencies, source.peerDependencies, 'peerDependencies')
 for (const [file, hash] of Object.entries(source.files))
   assert.equal(createHash('sha256').update(readFileSync(resolve(root, file))).digest('hex'), hash, `Re-export canonical API source: ${file}`)
 execFileSync(process.execPath, [resolve(root, 'node_modules/typescript/bin/tsc'), '-p', resolve(root, 'tsconfig.json')], { stdio: 'inherit' })

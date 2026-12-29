@@ -8,6 +8,11 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+# 採番の競合を防ぐため、main への push と Release を順番に処理する（PR の検証は並列）
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('validate-{0}', github.run_id) || 'release' }}
+  cancel-in-progress: false
+  queue: max
 jobs:
   validate:
     runs-on: ubuntu-latest
@@ -25,13 +30,16 @@ jobs:
       - run: pnpm test
       - run: git diff --exit-code -- '*.js' '*.d.ts'
       - run: npm pack --dry-run
-  publish:
-    if: github.event_name == 'release' && !github.event.release.prerelease
+  # 公開する版を決める。Renovate の PR のマージは次のパッチ版、手動の Release はタグの版。それ以外は公開しない
+  plan:
+    if: github.event_name == 'push' || (github.event_name == 'release' && !github.event.release.prerelease)
     needs: validate
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      id-token: write
+      pull-requests: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -42,12 +50,64 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
           node-version: 24
+          package-manager-cache: false
+      - run: pnpm install --frozen-lockfile
+      - id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [ "$GITHUB_EVENT_NAME" = release ]; then
+            version=$(node scripts/check-release.mjs)
+          else
+            gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" > "$RUNNER_TEMP/pulls.json"
+            version=$(node scripts/plan-release.mjs "$RUNNER_TEMP/pulls.json")
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+  publish:
+    if: needs.plan.outputs.version != ''
+    needs: plan
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+    env:
+      VERSION: ${{ needs.plan.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86
+        with:
+          run_install: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 24
           registry-url: https://registry.npmjs.org
           package-manager-cache: false
       - run: npm install --global npm@12.2.1
-      - run: node scripts/check-release.mjs
+      - run: npm pkg set "version=$VERSION"
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
       - run: pnpm test
       - run: git diff --exit-code -- '*.js' '*.d.ts'
-      - run: npm publish --provenance --access public
+      - name: Publish to npm
+        run: |
+          set -euo pipefail
+          # 再実行時、このコミットから公開済みなら何もしない
+          published=$(npm view "@notyra/plugin-api@$VERSION" gitHead 2>/dev/null || true)
+          if [ "$published" = "$GITHUB_SHA" ]; then
+            echo "$VERSION is already published from this commit"
+          else
+            npm publish --provenance --access public
+          fi
+      # npm への公開が成功した後に作る。GITHUB_TOKEN で作った Release は release イベントを起動しない
+      - name: Create GitHub Release
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh release view "v$VERSION" > /dev/null 2>&1 ||
+            gh release create "v$VERSION" --target "$GITHUB_SHA" --title "v$VERSION" --generate-notes

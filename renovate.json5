@@ -24,13 +24,14 @@
       ],
     },
   ],
+  // Renovate 自身が CI の成功を確認してからマージする
+  platformAutomerge: false,
   prBodyTemplate: "{{{header}}}{{{notes}}}{{{table}}}{{{changelogs}}}",
   prConcurrentLimit: 0,
   prHourlyLimit: 0,
   rangeStrategy: "bump",
   rebaseWhen: "conflicted",
   semanticCommits: "enabled",
-  separateMajorMinor: false,
   timezone: "Asia/Tokyo",
   reviewers: ["snackbuns"],
 }
