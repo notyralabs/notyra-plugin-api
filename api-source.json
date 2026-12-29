@@ -3,7 +3,7 @@
   "repository": "https://github.com/yuma-shin/notyra",
   "packageRepository": "https://github.com/yuma-shin/notyra-plugin-api",
   "dependencies": {
-    "semver": "7.8.5"
+    "semver": "7.8.6"
   },
   "peerDependencies": {
     "react": "^19.3.1",
